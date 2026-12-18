@@ -222,7 +222,7 @@ private lemma transition_pow_eq_card {M : Type*} [Monoid M] [Fintype M] [Decidab
           have hC : (List.ofFn (fun i : Fin q => Fin.snoc (α := fun _ => M) u' A i.castSucc)).prod = C := by
             rw [hfront, hu']
           cases hC
-          simp [hfront] }
+          simp }
     rw [Fintype.card_congr heq, Fintype.card_sigma]
     congr 1; ext C
     exact (Fintype.card_prod _ _).symm
@@ -277,7 +277,7 @@ private lemma card_fin_div_gcd_eq {n d : ℕ} (hn : 0 < n) (hd : d ∈ n.divisor
       rw [← hqn, Nat.gcd_mul_left, Nat.gcd_comm, hrcop.gcd_eq_one, mul_one]
     rw [hgd, ← hqn, Nat.mul_div_cancel_left d hqpos]
 
-theorem wishpool_proof : wishpool_target_prop := by
+theorem wishpool_solution : wishpool_target_prop := by
   classical
   intro R _ _ n m h hn
   let M := Matrix (Fin m) (Fin m) R
