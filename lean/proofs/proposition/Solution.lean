@@ -199,25 +199,30 @@ private lemma transition_pow_eq_card {M : Type*} [Monoid M] [Fintype M] [Decidab
     have heq : { u : Fin (q + 1) → M // (List.ofFn u).prod = B } ≃
         Σ C : M, { u' : Fin q → M // (List.ofFn u').prod = C } × { A : M // C * A = B } :=
       { toFun := fun ⟨u, hu⟩ =>
-          ⟨(List.ofFn (Fin.init u)).prod, ⟨Fin.init u, rfl⟩, ⟨u (Fin.last q), by
-            rw [List.ofFn_succ', List.prod_concat] at hu
-            exact hu⟩⟩
+          ⟨(List.ofFn (fun i : Fin q => u i.castSucc)).prod,
+            ⟨fun i : Fin q => u i.castSucc, rfl⟩,
+            ⟨u (Fin.last q), by
+              rw [List.ofFn_succ', List.prod_concat] at hu
+              exact hu⟩⟩
         invFun := fun ⟨C, ⟨u', hu'⟩, ⟨A, hA⟩⟩ =>
           ⟨Fin.snoc u' A, by
             rw [List.ofFn_succ', List.prod_concat]
             simp only [Fin.snoc_castSucc, Fin.snoc_last]
             rw [hu', hA]⟩
         left_inv := fun ⟨u, _⟩ => by
-          ext i
-          exact congrFun (Fin.snoc_init_self u) i
+          apply Subtype.ext
+          funext i
+          refine Fin.lastCases ?_ ?_ i
+          · simp
+          · intro j; simp
         right_inv := fun ⟨C, ⟨u', hu'⟩, ⟨A, hA⟩⟩ => by
           dsimp only
-          have hinit : Fin.init (Fin.snoc (α := fun _ => M) u' A) = u' := by
-            ext i; simp [Fin.init]
-          have hC : (List.ofFn (Fin.init (Fin.snoc (α := fun _ => M) u' A))).prod = C := by
-            rw [hinit, hu']
+          have hfront : (fun i : Fin q => Fin.snoc (α := fun _ => M) u' A i.castSucc) = u' := by
+            funext i; simp
+          have hC : (List.ofFn (fun i : Fin q => Fin.snoc (α := fun _ => M) u' A i.castSucc)).prod = C := by
+            rw [hfront, hu']
           cases hC
-          simp [hinit] }
+          simp [hfront] }
     rw [Fintype.card_congr heq, Fintype.card_sigma]
     congr 1; ext C
     exact (Fintype.card_prod _ _).symm
